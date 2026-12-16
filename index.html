@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aryan Kawale — 3D Room Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-theme="sunset">
+    <!-- Floating Glassmorphism Navigation Bar -->
+    <header class="top-nav" id="top-nav">
+      <div class="nav-glass">
+        <span class="nav-brand">AK<i class="brand-dot"></i>STUDIO</span>
+        <nav class="nav-links" aria-label="Room sections">
+          <button class="nav-btn" data-target="about">About</button>
+          <button class="nav-btn" data-target="projects">Projects</button>
+          <button class="nav-btn" data-target="whiteboard">Skills</button>
+          <button class="nav-btn" data-target="arcade">Arcade</button>
+        </nav>
+        <div class="nav-actions">
+          <button id="theme-toggle-btn" class="icon-pill" title="Toggle Lighting Mode (Day / Sunset / Night)" aria-label="Toggle Lighting Mode">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span id="theme-label">Sunset</span>
+          </button>
+          <button id="hotspots-toggle-btn" class="icon-pill" title="Peek All Interactive Hotspots (Default: Hover Only)" aria-label="Toggle All Hotspots">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="viewport-wrap">
+      <canvas id="room-canvas"></canvas>
+
+      <!-- Subtle Glowing Interactive Hotspots -->
+      <div id="hotspot-layer" class="hotspot-layer" aria-hidden="true"></div>
+
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="loader-spinner"></div>
+        <span>Crafting 3D Workspace...</span>
+      </div>
+
+      <!-- Floating Glass Tooltip (visible only on hover) -->
+      <div id="hover-pill" class="hover-pill hidden"></div>
+
+      <!-- Toast Notification -->
+      <div id="status-toast" class="status-toast hidden"></div>
+
+      <!-- Back to Isometric Room Pill -->
+      <button id="reset-view-btn" class="reset-view-btn hidden" title="Return to Isometric View (Esc)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        Back to Room
+      </button>
+
+      <!-- Interactive Whiteboard Toolbar (Skills & Tech Stack) -->
+      <div id="whiteboard-panel" class="floating-panel hidden">
+        <div class="panel-header">
+          <span class="panel-title">SKILLS WHITEBOARD</span>
+          <span class="panel-hint">Draw freely on board</span>
+        </div>
+        <div class="wb-tools">
+          <button class="wb-color active" data-color="#1b263b" style="background:#1b263b" title="Midnight Ink"></button>
+          <button class="wb-color" data-color="#d9534f" style="background:#d9534f" title="Coral Marker"></button>
+          <button class="wb-color" data-color="#2563eb" style="background:#2563eb" title="Blue Marker"></button>
+          <button class="wb-color" data-color="#0f766e" style="background:#0f766e" title="Teal Marker"></button>
+          <button class="wb-color" data-color="#ffffff" style="background:#ffffff;border:2px solid #94a3b8" title="Eraser"></button>
+          <div class="wb-sep"></div>
+          <button id="wb-undo" class="wb-action">Undo</button>
+          <button id="wb-reset-sketch" class="wb-action">Reset</button>
+          <button id="wb-clear" class="wb-action">Clear</button>
+          <button id="wb-save" class="wb-action accent">Save PNG</button>
+        </div>
+      </div>
+
+      <!-- Compact Single-Row Projects Bar -->
+      <div id="projects-panel" class="floating-panel slim-panel hidden">
+        <div class="proj-tabs">
+          <button class="proj-tab active" data-proj="0">01 · DevDash</button>
+          <button class="proj-tab" data-proj="1">02 · AiChatApp</button>
+          <button class="proj-tab" data-proj="2">03 · QuickLog</button>
+          <div class="wb-sep"></div>
+          <button id="focus-mon-screen" class="wb-action">Fullscreen</button>
+          <button id="focus-mon-desk" class="wb-action">Desk</button>
+        </div>
+      </div>
+
+      <!-- Playable Retro-Neon Arcade Controls -->
+      <div id="arcade-panel" class="floating-panel slim-panel hidden">
+        <div class="arcade-controls">
+          <button id="arcade-start-btn" class="wb-action accent">Play Snake</button>
+          <div class="arcade-dpad" aria-label="Arcade direction controls">
+            <button class="dpad-btn" data-dir="up" title="Up">▲</button>
+            <button class="dpad-btn" data-dir="left" title="Left">◀</button>
+            <button class="dpad-btn" data-dir="down" title="Down">▼</button>
+            <button class="dpad-btn" data-dir="right" title="Right">▶</button>
+          </div>
+          <button id="arcade-sfx-btn" class="wb-action" title="Toggle retro sound effects">SFX: ON</button>
+          <span id="arcade-score" class="arcade-score">SCORE: 0000</span>
+        </div>
+      </div>
+
+      <!-- About Me Glass Card -->
+      <div id="about-panel" class="floating-panel about-card hidden">
+        <div class="panel-header">
+          <span class="panel-title">ARYAN KAWALE · FULL-STACK &amp; AI DEV</span>
+          <button id="about-close" class="panel-close" aria-label="Close">×</button>
+        </div>
+        <p class="about-bio">
+          MERN Stack &amp; Python DSA Developer from Nagpur (BCCA @ G. H. Raisoni College · CGPA 8.27/10).
+          Explore the desk monitor for Projects, laptop for GitHub, books for Education, PS5 for Gaming, phone for Contact &amp; resume for PDF download.
+        </p>
+        <div class="about-badges">
+          <button class="badge-btn" id="copy-linkedin">LinkedIn · aryan-kawale</button>
+          <button class="badge-btn" id="copy-github">GitHub · @ARYANKAWALE</button>
+          <button class="badge-btn" id="copy-email">aryankawale163@gmail.com</button>
+          <a class="badge-btn accent-link" href="/Aryan_Kawale_Resume.pdf" download="Aryan_Kawale_Resume.pdf">Resume PDF ↓</a>
+        </div>
+        <form id="contact-form" class="contact-form">
+          <input id="contact-msg" type="text" placeholder="Message Aryan (+91 9309289570)..." maxlength="140" />
+          <button type="submit" class="wb-action accent">Send</button>
+        </form>
+      </div>
+
+      <!-- Context-Aware Interactive Modal (Laptop/GitHub, Books/Education, PS5/Gaming, Phone/Contact, Resume/Download) -->
+      <div id="info-modal" class="floating-panel info-modal hidden" role="dialog" aria-modal="false">
+        <div class="panel-header">
+          <div class="modal-head-left">
+            <span id="info-modal-badge" class="modal-badge">PORTFOLIO</span>
+            <span id="info-modal-title" class="panel-title">Title</span>
+          </div>
+          <button id="info-modal-close" class="panel-close" aria-label="Close">×</button>
+        </div>
+        <p id="info-modal-subtitle" class="about-bio"></p>
+        <div id="info-modal-items" class="modal-items"></div>
+        <div id="info-modal-actions" class="modal-actions"></div>
+      </div>
+
+      <!-- Minimal Icon-Based Bottom-Right Sound & Vibe Dock -->
+      <div id="audio-dock" class="audio-dock" data-audio-state="uninitialized" data-peak="0" data-radio-z="hidden">
+        <button id="bgm-toggle-btn" class="audio-btn" title="Toggle Background Music">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="bgm-label">BGM: OFF</span>
+        </button>
+        <button id="sfx-toggle-btn" class="audio-btn active" title="Toggle Room Sound Effects">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span id="sfx-label">SFX: ON</span>
+        </button>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
